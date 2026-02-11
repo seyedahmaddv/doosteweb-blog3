@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id           Int       @id @default(autoincrement())
+  title        String
+  slug         String    @unique
+  excerpt      String?
+  content      String
+  tags         String[]
+  isPublished  Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  likes        Like[]
+  comments     Comment[]
+  relatedTo    Post[]    @relation("RelatedPosts")
+  relatedPosts Post[]    @relation("RelatedPosts")
+}
+
+model Comment {
+  id         Int      @id @default(autoincrement())
+  authorName String
+  body       String
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  postId     Int
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
